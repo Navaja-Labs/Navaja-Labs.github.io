@@ -22,7 +22,7 @@
 <script src="/assets/js/main.js" defer></script>
 <script>
 (()=>{
-const API="REPLACE_WITH_WORKER_URL", list=document.getElementById("forum-list"), detail=document.getElementById("forum-detail"), form=document.getElementById("topic-form"), status=document.getElementById("topic-status");
+const API="https://navaja-community-api.kappahtmd.workers.dev", list=document.getElementById("forum-list"), detail=document.getElementById("forum-detail"), form=document.getElementById("topic-form"), status=document.getElementById("topic-status");
 const labels={preguntas:"Preguntas",ideas:"Ideas",showcase:"Showcase",colaboracion:"Colaboración"};
 let category="";\nconst moderatorKey=sessionStorage.getItem("navaja-moderator-key")||"";const keyInput=document.getElementById("moderator-key");if(keyInput){keyInput.value=moderatorKey;keyInput.addEventListener("change",()=>{sessionStorage.setItem("navaja-moderator-key",keyInput.value);load()})}\nasync function moderate(path){const key=keyInput?.value||"";if(!key){alert("Introduce la clave privada de moderación.");return}if(!confirm("¿Ocultar este contenido de la comunidad?"))return;try{await api(path,{method:"DELETE",headers:{"x-moderator-key":key}});await load()}catch(e){alert(e.message)}}
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
