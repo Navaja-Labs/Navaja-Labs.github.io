@@ -1,49 +1,51 @@
 # Navaja Labs Desktop
 
-**English** · [Español](#español)
+**Español** · [English](#english)
 
-A standalone desktop window for the official [Navaja Labs website](https://navaja-labs.github.io/), built with Tauri 2. It opens the live website without browser tabs or address bar and uses the Navaja Labs mark as its application icon.
+Aplicación de escritorio nativa de Navaja Labs, construida con **Rust + Iced**. La interfaz se dibuja con widgets de Iced: no utiliza Tauri, Electron, Chromium, HTML ni un navegador integrado.
 
-## Platforms
+## Características
 
-- Linux: AppImage, Debian package and RPM
-- Windows: NSIS installer and MSI
-- macOS: DMG
+- Interfaz propia con navegación lateral.
+- Inicio, Proyectos, Releases, Documentación y Comunidad.
+- Selector Español / English (español predeterminado).
+- Tema oscuro y ventana redimensionable.
+- Aplicación basada en Rust.
 
-The application needs an internet connection because the website is served from GitHub Pages. Website updates are available automatically without rebuilding the desktop shell.
+La primera versión presenta contenido integrado. Las conexiones a APIs para obtener releases y actividad en vivo se añadirán sin convertir la interfaz en una web embebida.
 
-## Build
+## Compilar
 
-Requirements: Rust, Node.js, and the native Tauri prerequisites for your operating system.
-
-```sh
-npm install
-npx tauri icon ../assets/favicon.svg
-npm run tauri build
-```
-
-## Español
-
-Aplicación de escritorio independiente para el sitio oficial de [Navaja Labs](https://navaja-labs.github.io/), construida con Tauri 2. Abre la web en una ventana propia, sin pestañas ni barra de direcciones, y utiliza el símbolo de Navaja Labs como icono.
-
-### Plataformas
-
-- Linux: AppImage, paquete Debian y RPM
-- Windows: instalador NSIS y MSI
-- macOS: DMG
-
-La aplicación necesita conexión a internet porque el sitio se sirve desde GitHub Pages. Las actualizaciones de la web estarán disponibles sin reconstruir la aplicación.
-
-### Compilar
-
-Requisitos: Rust, Node.js y las dependencias nativas de Tauri para tu sistema operativo.
+Requisitos: Rust estable y las dependencias gráficas de Iced para tu sistema.
 
 ```sh
-npm install
-npx tauri icon ../assets/favicon.svg
-npm run tauri build
+cd desktop-app
+cargo run
+cargo test
+cargo build --release
 ```
 
-## Notes
+En Debian/Ubuntu instala, por ejemplo: `pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxinerama-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev`.
 
-This is a web-powered desktop client, not an offline copy of the website. The site content and bilingual language selector remain maintained in the website repository.
+## English
+
+A native Navaja Labs desktop application built with **Rust + Iced**. It renders its interface with Iced widgets and does not use Tauri, Electron, Chromium, HTML, or an embedded browser.
+
+It includes a sidebar, Home, Projects, Releases, Documentation and Community sections, a Spanish/English selector (Spanish by default), a dark theme and a resizable native window.
+
+The initial version uses built-in content. Live API-backed releases and activity will be added while keeping the interface fully native.
+
+### Build
+
+Requirements: stable Rust and Iced's native graphics development dependencies.
+
+```sh
+cd desktop-app
+cargo run
+cargo test
+cargo build --release
+```
+
+## Release status
+
+CI builds native executables for Linux, Windows and macOS. Platform-specific installers and application bundles will be published only after their packaging pipelines are validated.
