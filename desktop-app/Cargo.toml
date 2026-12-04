@@ -7,7 +7,7 @@ description = "Native desktop hub for Navaja Labs"
 license = "GPL-3.0-only"
 
 [dependencies]
-iced = { version = "0.12.1", features = ["tokio"] }
+iced = { version = "0.12.1", features = ["tokio", "svg"] }
 
 [profile.release]
 opt-level = "s"
