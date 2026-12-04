@@ -34,11 +34,6 @@ jobs:
             target: aarch64-apple-darwin
             artifact: navaja-labs-macos-aarch64
             binary: navaja-labs-desktop
-          - name: macOS Intel
-            os: macos-13
-            target: x86_64-apple-darwin
-            artifact: navaja-labs-macos-x86_64
-            binary: navaja-labs-desktop
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux build dependencies
@@ -50,6 +45,9 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
+      - name: Test native application
+        working-directory: desktop-app
+        run: cargo test --target ${{ matrix.target }}
       - name: Build native application
         working-directory: desktop-app
         run: cargo build --release --target ${{ matrix.target }}
