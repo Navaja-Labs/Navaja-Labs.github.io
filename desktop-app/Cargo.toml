@@ -1,0 +1,16 @@
+[package]
+name = "navaja-labs-desktop"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Native desktop hub for Navaja Labs"
+license = "GPL-3.0-only"
+
+[dependencies]
+iced = { version = "0.12.1", features = ["tokio"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
