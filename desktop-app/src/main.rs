@@ -28,9 +28,7 @@ enum Message {
     ToggleLanguage,
     SearchChanged(String),
     SelectProject(usize),
-    ClearSelection,
     OpenUrl(&'static str),
-    Ignore,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -98,9 +96,7 @@ impl Application for NavajaDesktop {
             }
             Message::SearchChanged(query) => self.query = query,
             Message::SelectProject(index) => self.selected_project = Some(index),
-            Message::ClearSelection => self.selected_project = None,
             Message::OpenUrl(url) => { let _ = open::that(url); }
-            Message::Ignore => {}
         }
         Command::none()
     }
@@ -211,8 +207,8 @@ impl NavajaDesktop {
                     if en { "This app does not silently contact GitHub. Open the organization releases page to check published versions; the rest of the app keeps working offline.".into() }
                     else { "Esta aplicación no contacta GitHub en segundo plano. Abre la página de releases de la organización para consultar versiones publicadas; el resto de la aplicación seguirá funcionando sin internet.".into() }
                 ));
-                items = items.push(button(text(if en { "Open Navaja Labs releases" } else { "Abrir releases de Navaja Labs" }))
-                    .padding(12).on_press(Message::OpenUrl("https://github.com/orgs/Navaja-Labs/repositories?type=all")));
+                items = items.push(button(text(if en { "Browse Navaja Labs repositories" } else { "Explorar repositorios de Navaja Labs" }))
+                    .padding(12).on_press(Message::OpenUrl("https://github.com/orgs/Navaja-Labs/repositories")));
                 for project in PROJECTS {
                     items = items.push(card(project.name.into(), if en { project.status_en.into() } else { project.status_es.into() }));
                 }
@@ -231,7 +227,7 @@ impl NavajaDesktop {
                 };
                 for (title, body) in guides { items = items.push(card(title.into(), body.into())); }
                 items = items.push(button(text(if en { "Open contribution guide" } else { "Abrir guía de contribución" }))
-                    .padding(12).on_press(Message::OpenUrl("https://github.com/Navaja-Labs/Navaja-Labs.github.io")));
+                    .padding(12).on_press(Message::OpenUrl("https://github.com/Navaja-Labs/Navaja-Labs.github.io/blob/main/CONTRIBUTING.md")));
             }
             Page::Community => {
                 items = items.push(card(
@@ -240,7 +236,7 @@ impl NavajaDesktop {
                     else { "Puedes consultar esta información sin cuenta ni conexión. Participar en línea es una acción externa explícita.".into() }
                 ));
                 items = items.push(button(text(if en { "Open community discussions" } else { "Abrir discusiones de la comunidad" }))
-                    .padding(12).on_press(Message::OpenUrl("https://github.com/Navaja-Labs/Navaja-Labs.github.io/discussions")));
+                    .padding(12).on_press(Message::OpenUrl("https://navaja-labs.github.io/discussions/")));
             }
         }
         container(items).width(Length::Fill).into()
