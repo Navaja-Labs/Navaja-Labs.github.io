@@ -2,15 +2,20 @@ name: Navaja Labs Desktop
 
 on:
   push:
-    tags:
-      - "desktop-v*"
+    branches:
+      - main
+    paths:
+      - "desktop-app/**"
+      - "assets/favicon.svg"
+      - ".github/workflows/desktop-release.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  build:
+    name: Build on ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
@@ -41,6 +46,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: desktop-app/package.json
 
       - name: Install dependencies
         working-directory: desktop-app
@@ -50,7 +57,7 @@ jobs:
         working-directory: desktop-app
         run: npx tauri icon ../assets/favicon.svg
 
-      - name: Build and publish
+      - name: Build and upload installers
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -61,10 +68,21 @@ jobs:
           releaseBody: |
             ## Navaja Labs Desktop
 
-            Standalone desktop access to https://navaja-labs.github.io/
-
-            ### Español
             Aplicación de escritorio independiente para Navaja Labs.
+            Standalone desktop application for Navaja Labs.
+
+            Sitio web / Website: https://navaja-labs.github.io/
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+  publish:
+    name: Publish installers
+    needs: build
+    if: success()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit desktop-v0.1.0 --repo "${{ github.repository }}" --draft=false
