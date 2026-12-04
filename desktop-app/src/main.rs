@@ -1,4 +1,4 @@
-use iced::{executor, widget::{button, column, container, row, scrollable, text, Space}, Alignment, Application, Command, Element, Length, Settings, Theme};
+use iced::{executor, widget::{button, column, container, row, scrollable, svg, text, Space}, widget::svg::Handle, Alignment, Application, Command, Element, Length, Settings, Theme};
 fn main() -> iced::Result {
     NavajaDesktop::run(Settings { window: iced::window::Settings { size: (1180, 760), min_size: Some((860, 560)), ..Default::default() }, ..Settings::default() })
 }
@@ -23,7 +23,7 @@ impl Application for NavajaDesktop {
             button(text(label).size(15)).width(Length::Fill).padding([12, 14]).on_press(Message::Navigate(page))
         };
         let sidebar = container(column![
-            row![container(text("N").size(28)).padding([7, 13]), column![text("NAVAJA LABS").size(17), text("BUILD BOLDLY. SHIP OPENLY.").size(9)].spacing(2)].spacing(8).align_items(Alignment::Center),
+            row![svg(Handle::from_memory(include_bytes!("../assets/navaja-mark.svg").as_slice())).width(Length::Fixed(42.0)).height(Length::Fixed(42.0)), column![text("NAVAJA LABS").size(17), text("BUILD BOLDLY. SHIP OPENLY.").size(9)].spacing(2)].spacing(8).align_items(Alignment::Center),
             Space::with_height(Length::Fixed(28.0)),
             nav(Page::Home, if es { "Inicio" } else { "Home" }, self.page == Page::Home),
             nav(Page::Projects, if es { "Proyectos" } else { "Projects" }, self.page == Page::Projects),
