@@ -1,88 +1,66 @@
-name: Navaja Labs Desktop
+name: Navaja Labs Desktop (Native)
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - "desktop-app/**"
-      - "assets/favicon.svg"
-      - ".github/workflows/desktop-release.yml"
+    branches: [main]
+    paths: ["desktop-app/**", ".github/workflows/desktop-release.yml"]
+  pull_request:
+    paths: ["desktop-app/**", ".github/workflows/desktop-release.yml"]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
-    name: Build on ${{ matrix.platform }}
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: ubuntu-22.04
-            args: ""
-          - platform: windows-latest
-            args: ""
-          - platform: macos-latest
-            args: "--target aarch64-apple-darwin"
-    runs-on: ${{ matrix.platform }}
+          - name: Linux x86_64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            artifact: navaja-labs-linux-x86_64
+            binary: navaja-labs-desktop
+          - name: Windows x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: navaja-labs-windows-x86_64
+            binary: navaja-labs-desktop.exe
+          - name: macOS Apple Silicon
+            os: macos-latest
+            target: aarch64-apple-darwin
+            artifact: navaja-labs-macos-aarch64
+            binary: navaja-labs-desktop
+          - name: macOS Intel
+            os: macos-13
+            target: x86_64-apple-darwin
+            artifact: navaja-labs-macos-x86_64
+            binary: navaja-labs-desktop
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Linux dependencies
-        if: matrix.platform == 'ubuntu-22.04'
+      - uses: actions/checkout@v4
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf
-
-      - name: Setup Rust
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxinerama-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
+      - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: desktop-app/package.json
-
-      - name: Install dependencies
+          targets: ${{ matrix.target }}
+      - name: Build native application
         working-directory: desktop-app
-        run: npm install
-
-      - name: Generate application icons
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: Stage executable
+        shell: bash
         working-directory: desktop-app
-        run: npx tauri icon ../assets/favicon.svg
-
-      - name: Build and upload installers
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/${{ matrix.binary }}" "dist/${{ matrix.binary }}"
+      - uses: actions/upload-artifact@v4
         with:
-          projectPath: desktop-app
-          tagName: desktop-v__VERSION__
-          releaseName: "Navaja Labs Desktop v__VERSION__"
-          releaseBody: |
-            ## Navaja Labs Desktop
-
-            Aplicación de escritorio independiente para Navaja Labs.
-            Standalone desktop application for Navaja Labs.
-
-            Sitio web / Website: https://navaja-labs.github.io/
-          releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.args }}
-
-  publish:
-    name: Publish installers
-    needs: build
-    if: success()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit desktop-v0.1.0 --repo "${{ github.repository }}" --draft=false
+          name: ${{ matrix.artifact }}
+          path: desktop-app/dist/${{ matrix.binary }}
+          if-no-files-found: error
