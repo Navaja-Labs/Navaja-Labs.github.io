@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <title>Navaja Labs</title>
+  <style>
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:#090b10;color:#eef2f8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    #site{position:fixed;inset:0;width:100%;height:100%;border:0;background:#090b10}
+    #status{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;background:#090b10;transition:opacity .25s}
+    #status.hidden{opacity:0;pointer-events:none}
+    .mark{font-size:38px;font-weight:900;letter-spacing:-4px;color:#fff}.sub{color:#9ca8ba;font-size:14px}
+    .retry{justify-self:center;border:1px solid #384458;border-radius:10px;background:#151c28;color:#fff;padding:10px 16px;font:inherit;cursor:pointer}
+  </style>
+</head>
+<body>
+  <iframe id="site" title="Navaja Labs" src="https://navaja-labs.github.io/home/" allow="clipboard-read; clipboard-write"></iframe>
+  <main id="status" role="status" aria-live="polite">
+    <div class="mark">N.</div>
+    <strong>Navaja Labs</strong>
+    <div class="sub" id="message">Cargando la plataforma… · Loading the platform…</div>
+    <button class="retry" id="retry" hidden>Reintentar · Retry</button>
+  </main>
+  <script>
+    const frame=document.getElementById("site"),status=document.getElementById("status"),message=document.getElementById("message"),retry=document.getElementById("retry");
+    let loaded=false;
+    frame.addEventListener("load",()=>{loaded=true;status.classList.add("hidden");});
+    const timer=setTimeout(()=>{if(!loaded){message.textContent="Comprueba tu conexión a internet. · Check your internet connection.";retry.hidden=false;}},12000);
+    retry.addEventListener("click",()=>{loaded=false;message.textContent="Cargando la plataforma… · Loading the platform…";retry.hidden=true;status.classList.remove("hidden");frame.src="https://navaja-labs.github.io/home/?refresh="+Date.now();});
+  </script>
+</body>
+</html>
