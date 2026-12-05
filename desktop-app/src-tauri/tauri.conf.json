@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "org.navajalabs.desktop",
   "build": {
-    "frontendDist": "https://navaja-labs.github.io/home/"
+    "frontendDist": "../dist"
   },
   "app": {
     "withGlobalTauri": true,
@@ -12,11 +12,10 @@
       {
         "label": "main",
         "title": "Navaja Labs",
-        "url": "https://navaja-labs.github.io/home/",
-        "width": 1280,
-        "height": 820,
-        "minWidth": 860,
-        "minHeight": 600,
+        "width": 1360,
+        "height": 860,
+        "minWidth": 900,
+        "minHeight": 620,
         "resizable": true,
         "center": true
       }
