@@ -2,48 +2,62 @@
 
 **English** · [Español](#español)
 
-A standalone desktop window for the official [Navaja Labs website](https://navaja-labs.github.io/), built with Tauri 2. It opens the live website without browser tabs or address bar and uses the Navaja Labs mark as its application icon.
+Navaja Labs Desktop is a standalone Tauri 2 application. It opens the official Navaja Labs platform in its own native window, without browser tabs or an address bar. The bundled shell displays the live bilingual website inside a full-window webview, while the application uses the Navaja Labs icon.
 
 ## Platforms
 
-- Linux: AppImage, Debian package and RPM
-- Windows: NSIS installer and MSI
-- macOS: DMG
+- Linux x86_64: AppImage, DEB and RPM
+- Windows x86_64: NSIS and MSI
+- macOS Apple Silicon: DMG
 
-The application needs an internet connection because the website is served from GitHub Pages. Website updates are available automatically without rebuilding the desktop shell.
+An internet connection is required to load the live website. Website content and its ES/EN language selector are maintained centrally, so site updates appear without rebuilding the desktop app.
 
-## Build
+## Build locally
 
-Requirements: Rust, Node.js, and the native Tauri prerequisites for your operating system.
+Requirements: Rust, Node.js 22+, and the native Tauri prerequisites for your operating system.
 
 ```sh
+cd desktop-app
 npm install
 npx tauri icon ../assets/favicon.svg
 npm run tauri build
 ```
+
+## Release
+
+The GitHub Actions workflow at `.github/workflows/desktop-release.yml` builds all three platform targets and creates a draft GitHub release. Run it from **Actions → Navaja Labs Desktop → Run workflow**. Review the generated assets before publishing the draft.
+
+To prepare a new release, update the version in both `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`, then update the release tag in the workflow to match.
 
 ## Español
 
-Aplicación de escritorio independiente para el sitio oficial de [Navaja Labs](https://navaja-labs.github.io/), construida con Tauri 2. Abre la web en una ventana propia, sin pestañas ni barra de direcciones, y utiliza el símbolo de Navaja Labs como icono.
+Navaja Labs Desktop es una aplicación independiente creada con Tauri 2. Abre la plataforma oficial de Navaja Labs en una ventana nativa, sin pestañas ni barra de direcciones. Incluye una interfaz web integrada a pantalla completa y utiliza el icono oficial de Navaja Labs.
 
 ### Plataformas
 
-- Linux: AppImage, paquete Debian y RPM
-- Windows: instalador NSIS y MSI
-- macOS: DMG
+- Linux x86_64: AppImage, DEB y RPM
+- Windows x86_64: instaladores NSIS y MSI
+- macOS Apple Silicon: DMG
 
-La aplicación necesita conexión a internet porque el sitio se sirve desde GitHub Pages. Las actualizaciones de la web estarán disponibles sin reconstruir la aplicación.
+Se necesita conexión a internet para cargar el sitio web. El contenido y el selector de idioma ES/EN se mantienen en la web oficial, por lo que las actualizaciones del sitio aparecen sin reconstruir la aplicación.
 
-### Compilar
+### Compilar localmente
 
-Requisitos: Rust, Node.js y las dependencias nativas de Tauri para tu sistema operativo.
+Requisitos: Rust, Node.js 22 o superior y las dependencias nativas de Tauri para tu sistema operativo.
 
 ```sh
+cd desktop-app
 npm install
 npx tauri icon ../assets/favicon.svg
 npm run tauri build
 ```
 
-## Notes
+### Publicar una versión
 
-This is a web-powered desktop client, not an offline copy of the website. The site content and bilingual language selector remain maintained in the website repository.
+El workflow `.github/workflows/desktop-release.yml` compila las tres plataformas y crea un release borrador en GitHub. Ejecútalo desde **Actions → Navaja Labs Desktop → Run workflow**. Revisa los archivos generados antes de publicar el borrador.
+
+Para preparar una versión nueva, actualiza el número de versión en `package.json`, `src-tauri/Cargo.toml` y `src-tauri/tauri.conf.json`; después actualiza la etiqueta del release en el workflow.
+
+## Technical note
+
+This is a web-powered desktop client, not an offline copy of the website. The local HTML shell embeds the official site in a full-window webview and provides a bilingual connection/retry state.
